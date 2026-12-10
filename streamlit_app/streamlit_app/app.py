@@ -232,19 +232,30 @@ with tab_batch:
 with tab_model:
     st.subheader("Why Gradient Boosting?")
     st.markdown(
-        "Four candidate models were compared on the same held-out test set (2,441 sessions, 15.6% buyers). "
-        "Threshold-independent metrics (ROC-AUC, PR-AUC) are the fairest comparison, and **Gradient Boosting scores highest on both**.")
+        "Eight model families were compared (Gradient Boosting, Decision Tree, Logistic Regression L1/L2/balanced, LDA, SVC, Naive Bayes). "
+        "All used a stratified 80/20 split of the 12,205 de-duplicated sessions (2,441 test sessions, 382 buyers, seed 42), so the numbers are directly comparable. "
+        "**Gradient Boosting ranks first on cross-validated PR-AUC and on both test metrics.**")
     comp = pd.DataFrame([
-        ["Gradient Boosting (tuned) ⭐", "ours", 0.936, 0.750, 0.670, 0.696, 0.683],
-        ["Logistic Regression L2", "your run (0.5 thr)", 0.925, 0.699, 0.707, 0.581, 0.638],
-        ["Logistic Regression L1", "your run (0.5 thr)", 0.923, 0.698, 0.720, 0.605, 0.657],
-        ["Logistic Regression (balanced)", "ours", 0.927, 0.688, 0.545, 0.846, 0.663],
-        ["Support Vector Classifier (RBF)", "ours", 0.908, 0.645, 0.566, 0.743, 0.643],
-    ], columns=["Model", "Source", "ROC-AUC", "PR-AUC", "Precision", "Recall", "F1"])
-    st.dataframe(comp.style.format({c: "{:.3f}" for c in comp.columns[2:]}).highlight_max(subset=["ROC-AUC", "PR-AUC"], color="#cdeccd"),
+        ["Gradient Boosting (tuned) ⭐", "Ours", 0.746, 0.936, 0.750, 0.669],
+        ["Decision Tree", "NB-vs-DT report", 0.718, 0.926, 0.701, 0.643],
+        ["Logistic Regression L2", "Screenshot", 0.687, 0.925, 0.699, 0.638],
+        ["Logistic Regression L1", "Screenshot", 0.685, 0.923, 0.698, 0.657],
+        ["LDA", "NB+LDA report", 0.686, 0.922, 0.694, 0.667],
+        ["Logistic Regression (balanced)", "Ours", np.nan, 0.927, 0.688, 0.663],
+        ["SVC (RBF)", "Ours", 0.662, 0.908, 0.645, 0.630],
+        ["Gaussian Naive Bayes", "NB+LDA report", 0.555, 0.868, 0.572, 0.487],
+    ], columns=["Model", "Source", "CV PR-AUC", "Test ROC-AUC", "Test PR-AUC", "Test F1 @0.5"])
+    st.dataframe(comp.style.format({c: "{:.3f}" for c in comp.columns[2:]}, na_rep="n/a")
+                 .highlight_max(subset=["CV PR-AUC", "Test ROC-AUC", "Test PR-AUC"], color="#cdeccd"),
                  hide_index=True)
-    st.caption("The two logistic-regression L1/L2 rows come from the separate run you shared (screenshot); their split and preprocessing may differ from ours, "
-               "and precision/recall/F1 depend on each model's threshold, so use ROC-AUC and PR-AUC for the ranking.")
+    st.image(str(BASE / "assets" / "model_comparison_all.png"))
+    st.caption("CV PR-AUC is the 5-fold mean on the training set (model selection). Test metrics come from the held-out set. "
+               "Rows marked 'report' or 'screenshot' are numbers taken from your teammates' results, not re-run by this app. "
+               "F1 is shown at the default 0.5 threshold for all models (the app itself defaults to a tuned 0.75 threshold for gradient boosting).")
+    st.info("**Is the gain from the algorithm or from extra features?** Re-running on the same split, Gradient Boosting with only the simple feature set used in the other reports "
+            "(raw columns + total pages, total duration, average time per page) scores ROC-AUC 0.936 / PR-AUC 0.759, the same as with our 17 extra engineered features. "
+            "So the advantage comes from the algorithm, which can capture sharp thresholds (e.g. page value > 0) and interactions that linear and Gaussian models cannot. "
+            "On our features LDA reaches PR-AUC 0.713 and a depth-7 tree 0.696, still below gradient boosting.")
 
     st.subheader("Tuned model")
     st.code("GradientBoostingClassifier(n_estimators=300, learning_rate=0.05, max_depth=4, min_samples_leaf=10,\n"
