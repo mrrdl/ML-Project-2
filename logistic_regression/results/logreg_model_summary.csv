@@ -1,0 +1,3 @@
+model,best_params,cv_pr_auc,cv_pr_auc_std,cv_roc_auc,cv_f1_at_0.5,cv_recall_at_0.5,cv_precision_at_0.5,tuned_threshold
+Logistic Regression (L1),"C=0.1, class_weight=None, solver=liblinear",0.6851,0.0215,0.9135,0.6181,0.5511,0.7057,0.2241
+Logistic Regression (L2),"C=0.03162, class_weight=None, solver=liblinear",0.6866,0.0202,0.9136,0.6145,0.5432,0.7089,0.2498

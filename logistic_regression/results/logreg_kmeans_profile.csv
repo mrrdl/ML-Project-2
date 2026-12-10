@@ -1,0 +1,4 @@
+cluster,sessions,purchase_rate,avg_PageValues,avg_ProductPages,avg_ExitRate,avg_BounceRate
+0,5424,0.098,3.408,16.153,0.04,0.012
+1,611,0.005,0.0,2.087,0.188,0.177
+2,3729,0.265,10.611,60.218,0.02,0.006
