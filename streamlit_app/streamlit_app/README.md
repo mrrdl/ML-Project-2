@@ -6,7 +6,7 @@ Web app built on the best of four candidate models: the tuned **Gradient Boostin
 ## Run locally
 ```bash
 pip install -r requirements.txt
-streamlit run app.py
+python -m streamlit run app.py
 ```
 Then open http://localhost:8501.
 
